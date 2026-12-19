@@ -1,0 +1,9 @@
+-- {C}.{S} is replaced by the seed script (UC_CATALOG.UC_SCHEMA). Synthetic data only.
+CREATE OR REPLACE TABLE {C}.{S}.users (user_id STRING, name STRING, role STRING, student_id STRING);
+CREATE OR REPLACE TABLE {C}.{S}.students (student_id STRING, name STRING, program STRING, prior_extensions INT, gpa_band STRING);
+CREATE OR REPLACE TABLE {C}.{S}.policies (policy_id STRING, title STRING, case_type STRING, text STRING);
+CREATE OR REPLACE TABLE {C}.{S}.cases (case_id STRING, student_id STRING, case_type STRING, course STRING, description STRING, requested_days INT, has_evidence BOOLEAN, status STRING, priority STRING, risk_score DOUBLE, assigned_to STRING, created_at TIMESTAMP, updated_at TIMESTAMP, closed_at TIMESTAMP);
+CREATE OR REPLACE TABLE {C}.{S}.case_events (event_id STRING, case_id STRING, ts TIMESTAMP, actor_id STRING, actor_role STRING, event_type STRING, from_status STRING, to_status STRING, detail STRING);
+CREATE OR REPLACE TABLE {C}.{S}.ai_suggestions (suggestion_id STRING, case_id STRING, ts TIMESTAMP, model STRING, summary STRING, next_step STRING, policy_ids STRING, raw_json STRING);
+CREATE OR REPLACE VIEW {C}.{S}.v_case_metrics AS SELECT case_id, case_type, status, priority, created_at, closed_at, CASE WHEN closed_at IS NOT NULL THEN (unix_timestamp(closed_at) - unix_timestamp(created_at)) / 3600.0 END AS hours_to_close, (unix_timestamp(coalesce(closed_at, current_timestamp())) - unix_timestamp(created_at)) / 3600.0 > 72 AS sla_breached FROM {C}.{S}.cases;
+CREATE OR REPLACE VIEW {C}.{S}.v_status_dwell AS SELECT from_status AS status, count(*) AS transitions, avg(dwell_hours) AS avg_hours FROM (SELECT e.to_status AS from_status, (unix_timestamp(lead(e.ts) OVER (PARTITION BY e.case_id ORDER BY e.ts)) - unix_timestamp(e.ts)) / 3600.0 AS dwell_hours FROM {C}.{S}.case_events e WHERE e.event_type = 'STATUS_CHANGED') t WHERE dwell_hours IS NOT NULL GROUP BY from_status;

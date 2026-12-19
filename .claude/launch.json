@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend-mock",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "frontend", "vite", "frontend", "--port", "5173"],
+      "port": 5173,
+      "env": { "VITE_USE_MOCK": "true" }
+    }
+  ]
+}

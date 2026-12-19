@@ -1,0 +1,10 @@
+# Databricks Apps config. Resource keys below must match resources declared in databricks.yml.
+command: ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${DATABRICKS_APP_PORT:-8000}"]
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  # Non-secret workspace config
+  - name: UC_CATALOG
+    value: "sherwin_dcosta"
+  - name: UC_SCHEMA
+    value: "casemgmt"

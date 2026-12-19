@@ -1,0 +1,23 @@
+bundle:
+  name: casemgmt-sherwin-bundle
+
+variables:
+  app_name:
+    description: 'App name: lowercase letters, digits, and hyphens; maximum 30 characters'
+    default: casemgmt-sherwin
+
+resources:
+  apps:
+    casemgmt_app:
+      name: ${var.app_name}
+      description: 'Case Management Desk'
+      source_code_path: .
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: 3a4cb98d75b7c093
+            permission: CAN_USE
+
+targets:
+  dev:
+    default: true
